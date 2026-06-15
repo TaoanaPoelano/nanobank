@@ -6,11 +6,14 @@ import java.math.BigDecimal;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Production-grade tests should validate both normal behavior and edge cases,
- * ensuring the domain model rejects invalid input and preserves invariants.
+ * Unit tests for {@link Account} and its collaborators
+ * {@link AccountId} and {@link Money}.
  */
 class AccountTest {
 
+    /**
+     * An Account cannot be created with a negative opening balance.
+     */
     @Test
     void cannotCreateAccountWithNegativeBalance() {
         assertThrows(IllegalArgumentException.class, () -> {
@@ -18,6 +21,10 @@ class AccountTest {
         });
     }
 
+    /**
+     * Withdrawing more than the current balance throws an exception
+     * and leaves the balance unchanged.
+     */
     @Test
     void cannotWithdrawMoreThanAvailableBalance() {
         Account account = new Account(
@@ -32,6 +39,10 @@ class AccountTest {
         });
     }
 
+    /**
+     * Two Money instances with the same amount and currency are equal
+     * by value, even though they are different objects in memory.
+     */
     @Test
     void moneyEqualityIsByValueNotReference() {
         Money money1 = new Money(new BigDecimal("50.00"), "ZAR");
@@ -41,6 +52,9 @@ class AccountTest {
         assertNotSame(money1, money2);
     }
 
+    /**
+     * Depositing a positive amount increases the account balance.
+     */
     @Test
     void depositIncreasesBalance() {
         Account account = new Account(
@@ -53,6 +67,9 @@ class AccountTest {
         assertEquals(new Money(new BigDecimal("150.00"), "ZAR"), account.getBalance());
     }
 
+    /**
+     * Withdrawing a valid amount decreases the account balance.
+     */
     @Test
     void withdrawDecreasesBalance() {
         Account account = new Account(
